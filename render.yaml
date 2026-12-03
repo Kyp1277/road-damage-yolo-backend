@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: road-damage-yolo-backend
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: DEPLOY_YOLO_ONLY
+        value: "1"
