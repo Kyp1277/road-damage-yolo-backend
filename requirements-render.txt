@@ -1,7 +1,7 @@
-# Dependensi untuk deploy Render (mode YOLO_ONLY, tanpa TensorFlow)
-# Tanpa TF -> image lebih kecil, RAM runtime lebih rendah.
-torch>=2.0.0
-ultralytics>=8.0.0
+# Dependensi untuk deploy host free (mode YOLO_ONLY, tanpa TensorFlow)
+# Catatan: torch CPU-only dipasang TERPISAH di Dockerfile (roda ~200MB, bukan
+# ~800MB) untuk menghindari build timeout/OOM di host free 512MB RAM.
+ultralytics==8.3.100
 numpy<2.0.0
 opencv-python-headless>=4.8.0
 pillow>=10.0.0
