@@ -6,6 +6,7 @@ FROM python:3.11-slim
 ENV PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUTF8=1 \
+    MPLBACKEND=Agg \
     DEPLOY_YOLO_ONLY=1
 
 WORKDIR /app
@@ -18,13 +19,14 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 # Pasang dependensi Python (varian host free: tanpa TensorFlow, lebih ringan)
 #
 # PENTING (mengatasi build timeout/OOM di SnapDeploy free 512MB RAM):
-# torch full (~800MB+) bikin build gagal. Kita pakai roda CPU-only (~200MB)
-# dari index resmi PyTorch. numpy<2.0 dipasang SEBELUM ultralytics agar
-# pip tidak menaikkan numpy ke 2.x (yang bikin TF lokal error).
+# torch & torchvision versi CUDA (~800MB+) bikin build gagal. Kita pakai roda
+# CPU-only (~200MB) dari index resmi PyTorch. torchvision WAJIB ikut dari index
+# CPU, sebab dari PyPI biasa (Linux) ia menarik CUDA. numpy 1.26.4 dipasang
+# terakhir (--no-deps) agar ultralytics tidak menaikkan numpy ke 2.x.
 COPY requirements-render.txt .
 RUN pip install --no-cache-dir --upgrade pip && \
-    pip install --no-cache-dir numpy==1.26.4 && \
-    pip install --no-cache-dir torch==2.2.2+cpu --index-url https://download.pytorch.org/whl/cpu && \
+    pip install --no-cache-dir torch==2.2.2+cpu torchvision==0.17.2+cpu \
+        --index-url https://download.pytorch.org/whl/cpu && \
     pip install --no-cache-dir -r requirements-render.txt && \
     pip install --no-cache-dir --no-deps "numpy==1.26.4"
 
